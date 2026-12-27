@@ -19,7 +19,7 @@ model Issue {
   headline     String?
   subheadline  String?
   bodyText     String?
-  coverSrc     String?  // The Cloud URL (Vercel Blob)
+  coverSrc     String?  // Public URL of the cover image (Cloudflare R2)
   sommaireJson String?  // Stringified JSON for the table of contents
   isCurrent    Boolean  @default(false)
   updatedAt    DateTime @updatedAt
