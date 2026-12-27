@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
-import cloudinary from '@/lib/cloudinary';
+import { isR2Configured, listR2Objects } from '@/lib/r2';
 
-// Helper to generate a label from a cloud filename
+export const dynamic = 'force-dynamic';
+
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+
 function generateLabel(filename) {
   let base = filename
     .replace(/^n\d+-/i, '')
@@ -14,23 +17,28 @@ function generateLabel(filename) {
     .replace(/[-_]/g, ' ')
     .replace(/\bs\b/gi, "s'")
     .replace(/ (\d+)$/, ' #$1')
-    .replace(/\b(\w)/g, c => c.toUpperCase())
+    .replace(/\b(\w)/g, (c) => c.toUpperCase())
     .trim();
 }
 
-export async function GET() {
-  try {
-    const result = await cloudinary.api.resources({
-      type: 'upload',
-      prefix: 'sport-sante/photos/',
-      max_results: 500
-    });
+function isImageKey(key) {
+  const lower = key.toLowerCase();
+  return [...IMAGE_EXTENSIONS].some((ext) => lower.endsWith(ext));
+}
 
+export async function GET() {
+  if (!isR2Configured()) {
+    return NextResponse.json([]);
+  }
+
+  try {
+    const objects = await listR2Objects('photos/');
     const groups = {};
 
-    result.resources.forEach(resource => {
-      const filename = resource.public_id.split('/').pop();
-      
+    for (const object of objects) {
+      if (!isImageKey(object.key)) continue;
+
+      const filename = object.key.split('/').pop();
       const match = filename.match(/^n(\d+)-/i);
       const edition = match ? match[1] : 'general';
 
@@ -39,17 +47,16 @@ export async function GET() {
       }
 
       groups[edition].photos.push({
-        src: resource.secure_url,
+        src: object.url,
         filename,
         label: generateLabel(filename),
       });
-    });
+    }
 
-    // Sort editions: numbered ones descending, "general" last
     const sorted = Object.values(groups).sort((a, b) => {
       if (a.edition === 'general') return 1;
       if (b.edition === 'general') return -1;
-      return parseInt(b.edition) - parseInt(a.edition);
+      return parseInt(b.edition, 10) - parseInt(a.edition, 10);
     });
 
     return NextResponse.json(sorted);

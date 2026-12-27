@@ -6,7 +6,6 @@ import {
   saveIssueCover, 
   saveIssueEditorial, 
   saveIssueSommaire, 
-  saveIssueDossiers, 
   uploadArchive, 
   uploadPhotos 
 } from './actions';
@@ -417,7 +416,7 @@ function TabPhotos() {
             onFilesChange={handleFilesChange}
           />
           <p className="admin-hint" style={{ marginTop: '1rem' }}>
-            Nommez vos fichiers de façon descriptive avant l'upload (ex: <em style={{color:'#555'}}>trail-aix-2026.jpg</em>). Ils seront stockés dans <strong style={{color:'#555'}}>/media/photos/</strong> et visibles immédiatement.
+            Nommez vos fichiers de façon descriptive avant l'upload (ex: <em style={{color:'#555'}}>trail-aix-2026.jpg</em>). Ils seront stockés dans la photothèque et visibles immédiatement.
           </p>
         </div>
 
